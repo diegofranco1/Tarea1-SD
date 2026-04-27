@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  # 1. Base de Datos en Memoria (Redis)
+  redis_db:
+    image: redis:alpine
+    command: redis-server --maxmemory 2mb --maxmemory-policy allkeys-lfu
+    ports:
+      - "6379:6379"
+
+  # 2. El Cerebro: Generador de Respuestas
+  response_generator:
+    build: ./response_generator
+    ports:
+      - "8001:8001"
+    command: uvicorn main:app --host 0.0.0.0 --port 8001
+
+  # 3. El Portero: Sistema de Caché
+  cache_system:
+    build: ./cache_system
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis_db
+      - response_generator
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
