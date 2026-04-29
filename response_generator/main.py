@@ -35,73 +35,108 @@ def cargar_datos():
     df_edificios = pd.DataFrame(datos_prueba)
     print("¡Datos cargados y listos!")
 
+# Función auxiliar para evitar caídas
+def validar_estado():
+    return df_edificios is not None
+
 # ==========================================
-# 3. LAS CONSULTAS MATEMÁTICAS (Q1, Q2, Q3)
+# 3. LAS CONSULTAS MATEMÁTICAS (Q1 - Q5)
 # ==========================================
 
 @app.get("/q1")
 def q1_conteo_edificios(zona_id: str, confidence_min: float = 0.0):
-    if zona_id not in ZONAS:
-        return {"error": "Zona no válida. Use Z1 a Z5."}
+    if not validar_estado(): return {"error": "Dataset no cargado aún"}
+    if zona_id not in ZONAS: return {"error": "Zona no válida. Use Z1 a Z5."}
         
     limites = ZONAS[zona_id]
-    
     filtro_lat = (df_edificios['latitude'] >= limites['lat_min']) & (df_edificios['latitude'] <= limites['lat_max'])
     filtro_lon = (df_edificios['longitude'] >= limites['lon_min']) & (df_edificios['longitude'] <= limites['lon_max'])
     filtro_conf = df_edificios['confidence'] >= confidence_min
     
     resultado = df_edificios[filtro_lat & filtro_lon & filtro_conf]
-    cantidad = len(resultado)
     
     return {
         "consulta": "Q1",
         "zona": zona_id,
         "confidence_min": confidence_min,
-        "conteo_edificios": cantidad
+        "conteo_edificios": len(resultado)
     }
 
 @app.get("/q2")
 def q2_area_total(zona_id: str, confidence_min: float = 0.0):
-    if zona_id not in ZONAS:
-        return {"error": "Zona no válida. Use Z1 a Z5."}
+    if not validar_estado(): return {"error": "Dataset no cargado aún"}
+    if zona_id not in ZONAS: return {"error": "Zona no válida. Use Z1 a Z5."}
         
     limites = ZONAS[zona_id]
-    
     filtro_lat = (df_edificios['latitude'] >= limites['lat_min']) & (df_edificios['latitude'] <= limites['lat_max'])
     filtro_lon = (df_edificios['longitude'] >= limites['lon_min']) & (df_edificios['longitude'] <= limites['lon_max'])
     filtro_conf = df_edificios['confidence'] >= confidence_min
     
     resultado = df_edificios[filtro_lat & filtro_lon & filtro_conf]
-    area_total = resultado['area_in_meters'].sum()
     
     return {
         "consulta": "Q2",
         "zona": zona_id,
         "confidence_min": confidence_min,
-        "area_total_metros": float(area_total) 
+        "area_total_metros": float(resultado['area_in_meters'].sum()) 
     }
 
 @app.get("/q3")
 def q3_area_promedio(zona_id: str, confidence_min: float = 0.0):
-    if zona_id not in ZONAS:
-        return {"error": "Zona no válida. Use Z1 a Z5."}
+    if not validar_estado(): return {"error": "Dataset no cargado aún"}
+    if zona_id not in ZONAS: return {"error": "Zona no válida. Use Z1 a Z5."}
         
     limites = ZONAS[zona_id]
-    
     filtro_lat = (df_edificios['latitude'] >= limites['lat_min']) & (df_edificios['latitude'] <= limites['lat_max'])
     filtro_lon = (df_edificios['longitude'] >= limites['lon_min']) & (df_edificios['longitude'] <= limites['lon_max'])
     filtro_conf = df_edificios['confidence'] >= confidence_min
     
     resultado = df_edificios[filtro_lat & filtro_lon & filtro_conf]
-    
-    if resultado.empty:
-        area_promedio = 0.0
-    else:
-        area_promedio = resultado['area_in_meters'].mean()
+    area_promedio = 0.0 if resultado.empty else resultado['area_in_meters'].mean()
     
     return {
         "consulta": "Q3",
         "zona": zona_id,
         "confidence_min": confidence_min,
         "area_promedio_metros": float(area_promedio)
+    }
+
+@app.get("/q4")
+def q4_area_maxima(zona_id: str, confidence_min: float = 0.0):
+    if not validar_estado(): return {"error": "Dataset no cargado aún"}
+    if zona_id not in ZONAS: return {"error": "Zona no válida. Use Z1 a Z5."}
+        
+    limites = ZONAS[zona_id]
+    filtro_lat = (df_edificios['latitude'] >= limites['lat_min']) & (df_edificios['latitude'] <= limites['lat_max'])
+    filtro_lon = (df_edificios['longitude'] >= limites['lon_min']) & (df_edificios['longitude'] <= limites['lon_max'])
+    filtro_conf = df_edificios['confidence'] >= confidence_min
+    
+    resultado = df_edificios[filtro_lat & filtro_lon & filtro_conf]
+    area_max = 0.0 if resultado.empty else resultado['area_in_meters'].max()
+    
+    return {
+        "consulta": "Q4",
+        "zona": zona_id,
+        "confidence_min": confidence_min,
+        "area_maxima_metros": float(area_max)
+    }
+
+@app.get("/q5")
+def q5_area_minima(zona_id: str, confidence_min: float = 0.0):
+    if not validar_estado(): return {"error": "Dataset no cargado aún"}
+    if zona_id not in ZONAS: return {"error": "Zona no válida. Use Z1 a Z5."}
+        
+    limites = ZONAS[zona_id]
+    filtro_lat = (df_edificios['latitude'] >= limites['lat_min']) & (df_edificios['latitude'] <= limites['lat_max'])
+    filtro_lon = (df_edificios['longitude'] >= limites['lon_min']) & (df_edificios['longitude'] <= limites['lon_max'])
+    filtro_conf = df_edificios['confidence'] >= confidence_min
+    
+    resultado = df_edificios[filtro_lat & filtro_lon & filtro_conf]
+    area_min = 0.0 if resultado.empty else resultado['area_in_meters'].min()
+    
+    return {
+        "consulta": "Q5",
+        "zona": zona_id,
+        "confidence_min": confidence_min,
+        "area_minima_metros": float(area_min)
     }
