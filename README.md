@@ -4,7 +4,7 @@
 **Asignatura:** Sistemas Distribuidos
 **Universidad:** Universidad Diego Portales (UDP) – Escuela de Informática y Telecomunicaciones
 
-🎥 **Demo del sistema:** *(agrega aquí tu link de YouTube)*
+🎥 **Demo del sistema:** *https://youtu.be/UlhjjMgkjcY*
 
 ---
 
